@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delta AlgoTrader — Alpha vs Omega War Room</title>
+    <meta name="description"
+        content="Advanced dual-bot algorithmic trading system with 7-layer signal stacking and real-time regime detection">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <!-- ═══ HEADER ═══ -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">⚔️</span>
+                <h1>Delta <span class="accent">AlgoTrader</span></h1>
+            </div>
+            <span class="badge badge-testnet">LIVE TESTNET</span>
+        </div>
+        <div class="header-center ticker-bar">
+            <span id="ticker-symbol" class="ticker-symbol">BTCUSD</span>
+            <span id="ticker-price" class="ticker-price">—</span>
+            <span id="ticker-change" class="ticker-change up">0.00%</span>
+        </div>
+        <div class="header-right">
+            <div id="regime-badge" class="regime-badge regime-ranging">
+                <span class="regime-dot"></span>
+                <span id="regime-text">RANGING</span>
+            </div>
+            <div id="bot-status-pill" class="status-pill">
+                <span class="status-dot"></span>
+                <span class="status-text">Offline</span>
+            </div>
+            <span id="uptime" class="uptime">00:00:00</span>
+        </div>
+    </header>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <main id="dashboard-grid">
+
+        <!-- ── META ROW ── -->
+        <section class="meta-row">
+            <div class="card meta-card">
+                <div class="meta-item">
+                    <span class="meta-label">REGIME</span>
+                    <span id="meta-regime" class="meta-value regime-val">—</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">ADX</span>
+                    <span id="meta-adx" class="meta-value">—</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">HURST</span>
+                    <span id="meta-hurst" class="meta-value">—</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">VOL SCALAR</span>
+                    <span id="meta-vol" class="meta-value">—</span>
+                </div>
+                <div class="meta-item capital-split">
+                    <span class="meta-label">CAPITAL SPLIT</span>
+                    <div class="split-bar">
+                        <div id="alpha-bar" class="split-alpha" style="width:50%">
+                            <span>α <span id="alpha-pct">50</span>%</span>
+                        </div>
+                        <div id="omega-bar" class="split-omega" style="width:50%">
+                            <span>Ω <span id="omega-pct">50</span>%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">ATR</span>
+                    <span id="meta-atr" class="meta-value">—</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">DATA SOURCE</span>
+                    <span id="proof-data-source" class="meta-value">—</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">EXECUTION</span>
+                    <span id="proof-execution" class="meta-value">—</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">LAST UPDATE</span>
+                    <span id="proof-last-update" class="meta-value">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── BATTLE ROW: ALPHA | CHART | OMEGA ── -->
+        <section class="battle-row">
+
+            <!-- ALPHA PANEL -->
+            <div class="card bot-card bot-alpha">
+                <div class="bot-header">
+                    <div class="bot-title">
+                        <span class="bot-icon">⚡</span>
+                        <h2>ALPHA <span class="sub">Momentum</span></h2>
+                    </div>
+                    <span id="alpha-signal-badge" class="signal-badge signal-hold">HOLD</span>
+                </div>
+
+                <div class="layers-section">
+                    <h3 class="layers-title">7-LAYER SIGNAL STACK</h3>
+                    <div id="alpha-layers" class="layers-grid">
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">EMA
+                                Stack</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">VWAP</span>
+                        </div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">MACD
+                                Accel</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">Volume
+                                Surge</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">OB
+                                Imbalance</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span
+                                class="layer-name">Supertrend</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">ADX
+                                Gate</span></div>
+                    </div>
+                </div>
+
+                <div class="bot-stats">
+                    <div class="stat-row"><span>Trades</span><span id="alpha-trades">0</span></div>
+                    <div class="stat-row"><span>Win Rate</span><span id="alpha-wr">—</span></div>
+                    <div class="stat-row"><span>P&L</span><span id="alpha-pnl">0.00</span></div>
+                    <div class="stat-row"><span>Signal</span><span id="alpha-reason" class="sig-reason">—</span></div>
+                </div>
+            </div>
+
+            <!-- CHART -->
+            <div class="card chart-card">
+                <div class="card-header">
+                    <h2>LIVE PRICE CHART</h2>
+                    <div class="chart-controls">
+                        <button class="btn-sm" data-res="1m">1m</button>
+                        <button class="btn-sm active" data-res="5m">5m</button>
+                        <button class="btn-sm" data-res="15m">15m</button>
+                        <button class="btn-sm" data-res="1h">1h</button>
+                    </div>
+                </div>
+                <div id="price-chart" class="chart-container"></div>
+            </div>
+
+            <!-- OMEGA PANEL -->
+            <div class="card bot-card bot-omega">
+                <div class="bot-header">
+                    <div class="bot-title">
+                        <span class="bot-icon">🌀</span>
+                        <h2>OMEGA <span class="sub">Reversal</span></h2>
+                    </div>
+                    <span id="omega-signal-badge" class="signal-badge signal-hold">HOLD</span>
+                </div>
+
+                <div class="layers-section">
+                    <h3 class="layers-title">7-LAYER SIGNAL STACK</h3>
+                    <div id="omega-layers" class="layers-grid">
+                        <div class="layer-item"><span class="layer-dot off"></span><span
+                                class="layer-name">Bollinger</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">RSI
+                                Diverg</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span
+                                class="layer-name">Stochastic</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">Hurst
+                                Exp</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span
+                                class="layer-name">Z-Score</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">OBV
+                                Diverg</span></div>
+                        <div class="layer-item"><span class="layer-dot off"></span><span class="layer-name">ADX
+                                Gate</span></div>
+                    </div>
+                </div>
+
+                <div class="bot-stats">
+                    <div class="stat-row"><span>Trades</span><span id="omega-trades">0</span></div>
+                    <div class="stat-row"><span>Win Rate</span><span id="omega-wr">—</span></div>
+                    <div class="stat-row"><span>P&L</span><span id="omega-pnl">0.00</span></div>
+                    <div class="stat-row"><span>Signal</span><span id="omega-reason" class="sig-reason">—</span></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ── CONTROLS ROW ── -->
+        <section class="controls-row">
+            <div class="card control-card">
+                <div class="btn-group">
+                    <button id="btn-start" class="btn btn-start">⚔️ ENGAGE BATTLE</button>
+                    <button id="btn-stop" class="btn btn-stop" disabled>■ CEASEFIRE</button>
+                </div>
+                <div class="mode-controls">
+                    <span class="mode-label">Signal Mode</span>
+                    <div class="mode-buttons">
+                        <button id="btn-mode-demo" class="btn-sm mode-btn">DEMO</button>
+                        <button id="btn-mode-strict" class="btn-sm mode-btn">STRICT</button>
+                    </div>
+                    <label for="mode-min-layers" class="mode-label">Demo Layers</label>
+                    <select id="mode-min-layers" class="mode-select">
+                        <option value="1">1/7</option>
+                        <option value="2" selected>2/7</option>
+                        <option value="3">3/7</option>
+                        <option value="4">4/7</option>
+                        <option value="5">5/7</option>
+                        <option value="6">6/7</option>
+                        <option value="7">7/7</option>
+                    </select>
+                    <span id="mode-current" class="mode-current">Mode: DEMO (need 2/7)</span>
+                </div>
+            </div>
+
+            <!-- SCOREBOARD -->
+            <div class="card scoreboard-card">
+                <div class="card-header">
+                    <h2>BATTLE SCOREBOARD</h2>
+                </div>
+                <div class="scoreboard-body">
+                    <div class="score-col alpha-col">
+                        <span class="score-label">⚡ ALPHA</span>
+                        <span id="score-alpha-pnl" class="score-pnl">0.00</span>
+                        <span id="score-alpha-trades" class="score-sub">0 trades</span>
+                    </div>
+                    <div class="score-vs" style="display:flex; flex-direction:column; align-items:center;">
+                        <span
+                            style="font-size: 10px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px;">TOTAL
+                            REVENUE</span>
+                        <span id="score-total-pnl"
+                            style="font-family: var(--font-mono); font-size: 26px; font-weight: 800; color: #fff;">$0.00</span>
+                        <span style="font-size: 12px; margin-top:2px;">VS</span>
+                    </div>
+                    <div class="score-col omega-col">
+                        <span class="score-label">🌀 OMEGA</span>
+                        <span id="score-omega-pnl" class="score-pnl">0.00</span>
+                        <span id="score-omega-trades" class="score-sub">0 trades</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISK/META INFO -->
+            <div class="card risk-card">
+                <div class="card-header">
+                    <h2>META LAYERS</h2>
+                </div>
+                <div class="risk-body">
+                    <div class="risk-row"><span>Correlation Guard</span><span id="meta-corr">—</span></div>
+                    <div class="risk-row"><span>Funding Override</span><span id="meta-funding">None</span></div>
+                    <div class="risk-row"><span>Kelly (Alpha)</span><span id="meta-kelly-a">2.0%</span></div>
+                    <div class="risk-row"><span>Kelly (Omega)</span><span id="meta-kelly-o">2.0%</span></div>
+                    <div class="risk-row"><span>Cycles</span><span id="meta-cycles">0</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── TABLES ROW ── -->
+        <section class="tables-row">
+            <div class="card table-card">
+                <div class="card-header">
+                    <h2>OPEN POSITIONS</h2>
+                    <span id="pos-count" class="table-count">0</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Side</th>
+                                <th>Size</th>
+                                <th>Entry</th>
+                                <th>Mark</th>
+                                <th>Unreal. PnL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="positions-tbody"></tbody>
+                    </table>
+                    <div id="pos-empty" class="empty-state">No open positions</div>
+                </div>
+            </div>
+            <div class="card table-card">
+                <div class="card-header">
+                    <h2>OPEN ORDERS</h2>
+                    <span id="ord-count" class="table-count">0</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Side</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Price</th>
+                                <th>State</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody"></tbody>
+                    </table>
+                    <div id="ord-empty" class="empty-state">No open orders</div>
+                </div>
+            </div>
+            <div class="card table-card">
+                <div class="card-header">
+                    <h2>BATTLE LOG</h2>
+                    <span id="trade-count" class="table-count">0</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Bot</th>
+                                <th>Side</th>
+                                <th>Size</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trades-tbody"></tbody>
+                    </table>
+                    <div id="trade-empty" class="empty-state">No trades yet — engage the battle!</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+
+</html>
